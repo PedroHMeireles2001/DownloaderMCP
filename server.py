@@ -1,10 +1,12 @@
 import re
 from pathlib import Path
+from typing import Annotated, TypedDict
 from urllib.parse import parse_qs, urlsplit
 
 import imageio_ffmpeg
 from fastmcp import FastMCP
 from fastmcp.exceptions import ToolError
+from pydantic import Field
 from yt_dlp import YoutubeDL
 from yt_dlp.utils import DownloadError
 
@@ -27,6 +29,45 @@ def video_url(url: str) -> str:
     if parsed.scheme not in {"https", "http"} or not re.fullmatch(r"[\w-]{11}", video_id, re.ASCII):
         raise ToolError("Informe a URL de um vídeo do YouTube.")
     return f"https://www.youtube.com/watch?v={video_id}"
+
+
+class Video(TypedDict):
+    titulo: str
+    canal: str | None
+    duracao_segundos: float | None
+    url: str
+
+
+@mcp.tool
+def pesquisar_videos(consulta: str, limite: Annotated[int, Field(ge=1, le=20)] = 5) -> list[Video]:
+    """Pesquisa vídeos no YouTube sem baixar arquivos. Retorna até 20 resultados."""
+    consulta = consulta.strip()
+    if not consulta:
+        raise ToolError("Informe um termo de pesquisa.")
+    options = {
+        "extract_flat": True,
+        "quiet": True,
+        "logtostderr": True,
+        "socket_timeout": 15,
+        "extractor_retries": 1,
+    }
+    try:
+        with YoutubeDL(options) as ydl:
+            info = ydl.extract_info(f"ytsearch{limite}:{consulta}", download=False)
+    except DownloadError as exc:
+        raise ToolError(f"Erro ao pesquisar no YouTube: {exc}") from exc
+
+    videos = []
+    for entry in info["entries"]:
+        if not entry or not re.fullmatch(r"[A-Za-z0-9_-]{11}", entry.get("id") or ""):
+            continue
+        videos.append({
+            "titulo": entry.get("title") or entry["id"],
+            "canal": entry.get("channel") or entry.get("uploader"),
+            "duracao_segundos": entry.get("duration"),
+            "url": f"https://www.youtube.com/watch?v={entry['id']}",
+        })
+    return videos
 
 
 @mcp.tool
