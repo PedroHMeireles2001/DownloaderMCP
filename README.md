@@ -1,4 +1,4 @@
-# Downloader MCP
+# Youtube seacher and downloader
 
 O servidor FastMCP usa stdio. A ferramenta `pesquisar_videos(consulta, limite=5)`
 pesquisa no YouTube sem baixar arquivos. Cada resultado inclui título, URL
@@ -30,5 +30,5 @@ o FFmpeg para juntar áudio e vídeo. Na pasta do projeto, execute
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-codex mcp add youtube-downloader -- "$PWD\.venv\Scripts\python.exe" "$PWD\server.py"
+codex mcp add Youtube-seacher-and-downloader -- "$PWD\.venv\Scripts\python.exe" "$PWD\server.py"
 ```

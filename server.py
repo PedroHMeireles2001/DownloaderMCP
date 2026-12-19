@@ -10,7 +10,7 @@ from pydantic import Field
 from yt_dlp import YoutubeDL
 from yt_dlp.utils import DownloadError
 
-mcp = FastMCP("YouTube Downloader")
+mcp = FastMCP("Youtube seacher and downloader")
 DOWNLOADS = Path(__file__).resolve().parent / "downloads"
 
 
